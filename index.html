@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="QuantAgent — CEX-Native Agentic Trading Infrastructure. Deploy AI trading agents across Binance, OKX, Bybit, KuCoin, and Gate.io. No code required." />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>QuantAgent — Agentic Trading Infrastructure</title>
+
+    <!-- Favicon: inline SVG data URI -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0a0a'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%2300ff88'>Q</text></svg>" />
+
+    <!-- Google Fonts: JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN — config MUST be set as tailwind.config before the script loads -->
+    <script>
+      // This assignment is read by the Tailwind CDN script on load
+      tailwind = {
+        config: {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              colors: {
+                'neon-green':      '#00ff88',
+                'neon-green-dark': '#00cc6a',
+                'neon-cyan':       '#00d4ff',
+                'danger-red':      '#ff4444',
+                'warn-yellow':     '#f59e0b',
+                'card-bg':         '#111111',
+                'sidebar-bg':      '#0d0d0d',
+                'main-bg':         '#0a0a0a',
+                'border-dark':     '#1f1f1f',
+                'border-mid':      '#2a2a2a',
+              },
+              fontFamily: {
+                mono: ['JetBrains Mono', 'Fira Code', 'Cascadia Code', 'monospace'],
+                sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+              },
+              animation: {
+                'pulse-green':    'pulseGreen 2s ease-in-out infinite',
+                'fade-in':        'fadeIn 0.2s ease-out',
+                'slide-in-right': 'slideInRight 0.25s ease-out',
+              },
+              keyframes: {
+                pulseGreen: {
+                  '0%, 100%': { opacity: '1' },
+                  '50%':      { opacity: '0.4' },
+                },
+                fadeIn: {
+                  from: { opacity: '0', transform: 'translateY(4px)' },
+                  to:   { opacity: '1', transform: 'translateY(0)' },
+                },
+                slideInRight: {
+                  from: { opacity: '0', transform: 'translateX(20px)' },
+                  to:   { opacity: '1', transform: 'translateX(0)' },
+                },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+
+    <style>
+      /* Base resets & global styles */
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html, body {
+        height: 100%;
+        width: 100%;
+      }
+
+      /* #root fills viewport; the app shell manages its own overflow internally */
+      #root {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        background-color: #0a0a0a;
+        color: #e4e4e7;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        /* Do NOT set overflow:hidden on body — kills mobile scrollability */
+      }
+
+      /* Scrollbar styling — dark, minimal */
+      ::-webkit-scrollbar        { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track  { background: #111111; }
+      ::-webkit-scrollbar-thumb  { background: #2a2a2a; border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+      .font-mono { font-family: 'JetBrains Mono', 'Fira Code', monospace !important; }
+
+      .neon-glow      { box-shadow: 0 0 8px rgba(0,255,136,.4), 0 0 16px rgba(0,255,136,.15); }
+      .neon-text-glow { text-shadow: 0 0 8px rgba(0,255,136,.6); }
+      .cyan-glow      { box-shadow: 0 0 8px rgba(0,212,255,.4); }
+
+      @keyframes flashGreen { 0% { background-color: rgba(0,255,136,.15); } 100% { background-color: transparent; } }
+      @keyframes flashRed   { 0% { background-color: rgba(255,68,68,.15);  } 100% { background-color: transparent; } }
+      .flash-green { animation: flashGreen .6s ease-out forwards; }
+      .flash-red   { animation: flashRed   .6s ease-out forwards; }
+
+      @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: .6; } }
+      .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+
+      @keyframes confettiDrop { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(80px) rotate(360deg); opacity: 0; } }
+      .confetti-particle { animation: confettiDrop 1.2s ease-in forwards; }
+
+      .wizard-step-line          { height: 2px; background: linear-gradient(90deg,#00ff88 0%,#1f1f1f 100%); }
+      .wizard-step-line.completed { background: #00ff88; }
+
+      .card-hover { transition: border-color .15s ease, box-shadow .15s ease; }
+      .card-hover:hover { border-color: #2a2a2a; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
+
+      .nav-active { border-left: 2px solid #00ff88; color: #00ff88; background-color: rgba(0,255,136,.06); }
+
+      .num-tick { transition: color .3s ease; display: inline-block; }
+
+      @keyframes dangerPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,68,68,.4); } 50% { box-shadow: 0 0 0 8px rgba(255,68,68,0); } }
+      .danger-pulse { animation: dangerPulse 2s ease-in-out infinite; }
+
+      .modal-backdrop { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+      .progress-fill  { transition: width .5s ease; }
+
+      .recharts-tooltip-wrapper { outline: none !important; }
+      .custom-tooltip {
+        background: #111111 !important;
+        border: 1px solid #2a2a2a !important;
+        border-radius: 6px !important;
+        padding: 8px 12px !important;
+        font-family: 'JetBrains Mono', monospace !important;
+        font-size: 11px !important;
+        color: #e4e4e7 !important;
+      }
+
+      .perm-spot    { background: rgba(0,212,255,.12); color: #00d4ff; border: 1px solid rgba(0,212,255,.25); }
+      .perm-futures { background: rgba(245,158,11,.12); color: #f59e0b; border: 1px solid rgba(245,158,11,.25); }
+      .perm-trade   { background: rgba(0,255,136,.12);  color: #00ff88; border: 1px solid rgba(0,255,136,.25); }
+      .perm-read    { background: rgba(113,113,122,.2);  color: #a1a1aa; border: 1px solid rgba(113,113,122,.3); }
+
+      .latency-good   { color: #00ff88; }
+      .latency-medium { color: #f59e0b; }
+      .latency-bad    { color: #ff4444; }
+
+      .risk-low    { background: rgba(0,255,136,.12);  color: #00ff88; border: 1px solid rgba(0,255,136,.2); }
+      .risk-medium { background: rgba(245,158,11,.12); color: #f59e0b; border: 1px solid rgba(245,158,11,.2); }
+      .risk-high   { background: rgba(255,68,68,.12);  color: #ff4444; border: 1px solid rgba(255,68,68,.2); }
+
+      .sev-info    { color: #00d4ff; }
+      .sev-warning { color: #f59e0b; }
+      .sev-error   { color: #ff4444; }
+
+      @keyframes slideInFromRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      .drawer-enter { animation: slideInFromRight .25s ease-out forwards; }
+
+      @keyframes screenFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+      .screen-enter { animation: screenFadeIn .2s ease-out forwards; }
+
+      input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #00ff88 !important;
+        box-shadow: 0 0 0 2px rgba(0,255,136,.15) !important;
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 4px;
+        background: #2a2a2a;
+        border-radius: 2px;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px; height: 16px;
+        border-radius: 50%;
+        background: #00ff88;
+        cursor: pointer;
+        box-shadow: 0 0 6px rgba(0,255,136,.5);
+        transition: box-shadow .15s;
+      }
+      input[type="range"]::-webkit-slider-thumb:hover { box-shadow: 0 0 10px rgba(0,255,136,.7); }
+      input[type="range"]::-moz-range-thumb {
+        width: 16px; height: 16px;
+        border-radius: 50%;
+        background: #00ff88;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 0 6px rgba(0,255,136,.5);
+      }
+
+      input[type="checkbox"] { accent-color: #00ff88; width: 16px; height: 16px; cursor: pointer; }
+
+      .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+      .toggle-switch input { opacity: 0; width: 0; height: 0; }
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: #2a2a2a;
+        border-radius: 24px;
+        transition: background-color .2s;
+      }
+      .toggle-slider:before {
+        content: '';
+        position: absolute;
+        height: 18px; width: 18px;
+        left: 3px; bottom: 3px;
+        background-color: #71717a;
+        border-radius: 50%;
+        transition: transform .2s, background-color .2s;
+      }
+      .toggle-switch input:checked + .toggle-slider { background-color: rgba(0,255,136,.2); border: 1px solid #00ff88; }
+      .toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); background-color: #00ff88; }
+
+      .plan-pro-card { border-color: #00ff88 !important; box-shadow: 0 0 20px rgba(0,255,136,.08); }
+
+      @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+      .skeleton {
+        background: linear-gradient(90deg, #1a1a1a 25%, #222222 50%, #1a1a1a 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: 4px;
+      }
+
+      .recharts-cartesian-axis-tick-value { fill: #71717a !important; font-family: 'JetBrains Mono', monospace !important; font-size: 10px !important; }
+      .recharts-cartesian-grid-horizontal line,
+      .recharts-cartesian-grid-vertical line { stroke: #1f1f1f !important; }
+      .recharts-tooltip-cursor { stroke: #2a2a2a !important; }
+    </style>
+  </head>
+  <body class="bg-[#0a0a0a] text-[#e4e4e7]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
